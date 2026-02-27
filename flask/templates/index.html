@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+
+<body>
+
+  <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <button id="sidebar-toggle" class="is-open" onclick="toggleSidebar()" title="Toggle Sidebar">
+    <span></span><span></span><span></span>
+  </button>
+
+  <!-- ═══════════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════════ -->
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🤠</div>
+      <div>
+        <div class="sb-logo-name">SpendSheriff</div>
+        <div class="sb-logo-tag">Budget Nudge Agent</div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-section-label">Main</div>
+      <button class="sb-item active" onclick="nav('dashboard',this)">
+        <span class="sb-icon">📊</span> Dashboard
+      </button>
+      <button class="sb-item" onclick="nav('analytics',this)">
+        <span class="sb-icon">📈</span> Analytics
+      </button>
+      <button class="sb-item" onclick="nav('transactions',this)">
+        <span class="sb-icon">💳</span> Transactions
+        <span class="sb-badge" id="sb-tx-count">0</span>
+      </button>
+    </div>
+
+    <div class="sb-sep"></div>
+
+    <div class="sb-section">
+      <div class="sb-section-label">Nudge Agent</div>
+      <button class="sb-item" onclick="nav('upload',this)">
+        <span class="sb-icon">📂</span> Upload Data
+      </button>
+
+      <button class="sb-item" onclick="nav('goals',this)">
+        <span class="sb-icon">🎯</span> Goals
+      </button>
+    </div>
+
+    <div class="sb-sep"></div>
+
+    <div class="sb-section">
+      <div class="sb-section-label">Settings</div>
+      <button class="sb-item" onclick="nav('config',this)">
+        <span class="sb-icon">⚙️</span> Configuration
+      </button>
+      <button class="sb-item" onclick="nav('notifications',this)">
+        <span class="sb-icon">🔔</span> Notifications
+        <span class="sb-badge g">3</span>
+      </button>
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">😊</div>
+        <div>
+          <div class="sb-uname">Arjun Sharma</div>
+          <div class="sb-uplan">Pro · Agent Active</div>
+        </div>
+        <div class="sb-dot"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════════════ -->
+  <div id="main">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="tb-page-title" id="page-title">
+        Dashboard Overview
+        <span class="tb-crumb" id="page-crumb">February 2026 · Monitoring 5 apps</span>
+      </div>
+      <select
+        style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:7px 12px;font-family:var(--body);font-size:13px;color:var(--ink2);outline:none;cursor:pointer"
+        onchange="setPeriod(this.value)">
+        <option value="month">This Month</option>
+        <option value="week">This Week</option>
+        <option value="quarter">Quarter</option>
+      </select>
+      <button class="tb-action" onclick="nav('upload', document.querySelector('[onclick*=upload]'))">📂 Upload
+        Data</button>
+      <button class="tb-bell"
+        onclick="showToast('🤠 SpendSheriff','Your Saturday spend was ₹890 — 3× higher than weekdays. Want a nudge?')">
+        🔔<span class="dot"></span>
+      </button>
+    </div>
+
+    <!-- SCROLL AREA -->
+    <div id="scroll-area">
+
+      <!-- ══════════════════════════════════════════
+         PAGE: DASHBOARD
+    ══════════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- STAT CARDS -->
+        <div class="g4">
+          <div class="stat-card fade-up">
+            <div class="stat-top-bar" style="background:linear-gradient(90deg,var(--coral),var(--coral2))"></div>
+            <div class="stat-icon" style="background:var(--coral-bg)">🔥</div>
+            <div class="stat-label">Delivery Spend</div>
+            <div class="stat-val" id="stat-spend" style="color:var(--coral)">₹0</div>
+            <div class="stat-footer"><span class="pill pill-r" id="stat-spend-pill">…</span></div>
+            <svg class="sparkline" width="70" height="28" viewBox="0 0 70 28">
+              <polyline points="0,22 12,16 24,20 36,9 48,13 60,4 70,7" fill="none" stroke="var(--coral)"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="stat-card fade-up">
+            <div class="stat-top-bar" style="background:linear-gradient(90deg,var(--amber),#f0a500)"></div>
+            <div class="stat-icon" style="background:var(--amber-bg)">🛵</div>
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-val" id="stat-orders">0</div>
+            <div class="stat-footer"><span class="pill pill-a" id="stat-orders-pill">…</span></div>
+            <svg class="sparkline" width="70" height="28" viewBox="0 0 70 28">
+              <polyline points="0,20 12,22 24,14 36,18 48,8 60,10 70,5" fill="none" stroke="var(--amber)"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="stat-card fade-up">
+            <div class="stat-top-bar" style="background:linear-gradient(90deg,var(--green),#52a876)"></div>
+            <div class="stat-icon" style="background:var(--green-bg)">🥗</div>
+            <div class="stat-label">Home Cook Days</div>
+            <div class="stat-val" id="stat-cook" style="color:var(--green)">0</div>
+            <div class="stat-footer"><span class="pill pill-g" id="stat-cook-pill">…</span></div>
+            <svg class="sparkline" width="70" height="28" viewBox="0 0 70 28">
+              <polyline points="0,24 12,18 24,21 36,14 48,16 60,10 70,12" fill="none" stroke="var(--green)"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <div class="stat-card fade-up">
+            <div class="stat-top-bar" style="background:linear-gradient(90deg,var(--blue),#4a8de8)"></div>
+            <div class="stat-icon" style="background:var(--blue-bg)">🤖</div>
+            <div class="stat-label">Nudges Fired</div>
+            <div class="stat-val" id="stat-nudges" style="color:var(--blue)">7</div>
+            <div class="stat-footer"><span class="pill pill-b">3 acted on</span></div>
+            <svg class="sparkline" width="70" height="28" viewBox="0 0 70 28">
+              <polyline points="0,26 12,26 24,18 36,18 48,10 60,10 70,4" fill="none" stroke="var(--blue)"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="g31">
+
+          <!-- WEEKLY BAR CHART -->
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Weekly Activity Pattern</div>
+                <div class="card-sub">Active vs sedentary behaviour</div>
+              </div>
+              <span class="pill pill-r" id="spike-label">–</span>
+            </div>
+            <div class="bar-chart" id="bar-chart">
+              <div class="bc-grid">
+                <div class="bc-line"></div>
+                <div class="bc-line"></div>
+                <div class="bc-line"></div>
+                <div class="bc-line"></div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <div class="cl-item">
+                <div class="cl-dot" style="background:var(--coral)"></div>Delivery
+              </div>
+              <div class="cl-item">
+                <div class="cl-dot" style="background:var(--blue)"></div>Groceries
+              </div>
+              <div class="cl-item">
+                <div class="cl-dot" style="background:var(--border2)"></div>Other
+              </div>
+            </div>
+          </div>
+
+          <!-- SPENDING CATEGORIES PIE CHART -->
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Spending Categories</div>
+                <div class="card-sub">Breakdown by sector type</div>
+              </div>
+              <span class="pill pill-b" id="threshold-pill">–</span>
+            </div>
+            <!-- Threshold alert -->
+            <div id="threshold-alert"
+              style="display:none;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(229,92,59,.12),rgba(229,92,59,.06));border:1.5px solid rgba(229,92,59,.4);border-radius:10px;padding:10px 14px;margin-bottom:12px">
+              <span style="font-size:20px">📊</span>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:700;color:var(--coral)">Food Spending Threshold Exceeded</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px" id="threshold-alert-msg">Food category spend has crossed threshold limit.</div>
+              </div>
+              <span style="font-size:16px;cursor:pointer;color:var(--muted)"
+                onclick="document.getElementById('threshold-alert').style.display='none'" title="Dismiss">✕</span>
+            </div>
+            <div class="donut-flex">
+              <div style="position:relative;flex-shrink:0">
+                <svg width="130" height="130" id="category-pie-svg" viewBox="0 0 130 130"></svg>
+                <div class="donut-center">
+                  <div class="donut-cv" id="category-center-val">₹0</div>
+                  <div class="donut-cl">Total Spend</div>
+                </div>
+              </div>
+              <div class="donut-legend" id="category-legend"></div>
+            </div>
+          </div>
+
+          <!-- LIVE NUDGE + PERSONA -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="nudge-card fade-up">
+              <div class="nudge-agent">
+                <div class="nudge-av">🤠</div>
+                <div>
+                  <div class="nudge-nm">SpendSheriff</div>
+                  <div class="nudge-trig" id="nudge-trigger">Watching your wallet…</div>
+                </div>
+                <span class="pill pill-r" style="margin-left:auto" id="nudge-status">LIVE</span>
+              </div>
+              <div class="nudge-bubble" id="live-nudge">Add your spending data to get a personalized nudge! 📂</div>
+              <div class="nudge-btns">
+                <button class="btn btn-c" onclick="cycleNudge()">🎲 New Nudge</button>
+                <button class="btn btn-o">😤 Dismiss</button>
+              </div>
+            </div>
+
+            <div class="card" style="padding:16px">
+              <div class="card-title" style="font-size:14.5px;margin-bottom:10px">Coach Personality</div>
+              <div class="persona-row" id="persona-row">
+                <div class="pchip active" onclick="setPersona(this,'roast')"><span class="pe">🔥</span>Roast</div>
+                <div class="pchip" onclick="setPersona(this,'gentle')"><span class="pe">🤗</span>Gentle</div>
+                <div class="pchip" onclick="setPersona(this,'desi')"><span class="pe">🧘</span>Desi</div>
+                <div class="pchip" onclick="setPersona(this,'finance')"><span class="pe">📈</span>Finance</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM GRID -->
+        <div class="g21">
+          <!-- BUDGET + APP PROGRESS -->
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Budget Health</div>
+                <div class="card-sub">Monthly food delivery allowance</div>
+              </div>
+              <span class="pill" id="budget-pill" style="background:var(--amber-bg);color:var(--amber)">–</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px">
+              <div>
+                <div style="font-family:var(--head);font-size:34px;color:var(--coral);line-height:1" id="budget-spent">
+                  ₹0</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px">spent so far</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:var(--head);font-size:20px;color:var(--ink2)" id="budget-limit-display">₹3,000
+                </div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px">monthly limit</div>
+              </div>
+            </div>
+            <div class="budget-gauge">
+              <div class="budget-gauge-fill" id="budget-gauge" style="width:0%"></div>
+            </div>
+            <div
+              style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:18px">
+              <span>₹0</span><span>Safe</span><span>Budget</span><span>Danger</span>
+            </div>
+            <div class="app-prog" id="app-prog"></div>
+          </div>
+
+          <!-- HEATMAP -->
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Order Heatmap</div>
+                <div class="card-sub">Daily intensity · this month</div>
+              </div>
+              <span class="pill pill-n">Feb 2026</span>
+            </div>
+            <div class="heatmap" id="heatmap"></div>
+            <div class="hm-day-labels">
+              <div class="hm-dl">M</div>
+              <div class="hm-dl">T</div>
+              <div class="hm-dl">W</div>
+              <div class="hm-dl">T</div>
+              <div class="hm-dl">F</div>
+              <div class="hm-dl">S</div>
+              <div class="hm-dl">S</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:12px">
+              <span style="font-size:11px;color:var(--muted)">Less</span>
+              <div style="display:flex;gap:3px">
+                <div
+                  style="width:13px;height:13px;border-radius:3px;background:var(--bg);border:1px solid var(--border)">
+                </div>
+                <div style="width:13px;height:13px;border-radius:3px;background:#fdddd4"></div>
+                <div style="width:13px;height:13px;border-radius:3px;background:#f9aa8e"></div>
+                <div style="width:13px;height:13px;border-radius:3px;background:var(--coral2)"></div>
+                <div style="width:13px;height:13px;border-radius:3px;background:var(--coral)"></div>
+              </div>
+              <span style="font-size:11px;color:var(--muted)">More spend</span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /page-dashboard -->
+
+      <!-- ══════════════════════════════════════════
+         PAGE: UPLOAD DATA
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-upload">
+        <div class="g13">
+
+          <!-- LEFT: UPLOAD OPTIONS -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+
+            <!-- UPLOAD CARD -->
+            <div class="card">
+              <div class="card-hd">
+                <div>
+                  <div class="card-title">Upload Statement</div>
+                  <div class="card-sub">CSV, Excel, or bank export</div>
+                </div>
+              </div>
+
+              <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+                ondragover="event.preventDefault();this.classList.add('drag')"
+                ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+                <div class="upload-icon">📂</div>
+                <div class="upload-title">Drop your file here</div>
+                <div class="upload-sub">or click to browse · CSV format: Type, Merchant, Date, Amount</div>
+                <div class="upload-formats">
+                  <span class="fmt-pill">CSV</span>
+                  <span class="fmt-pill">XLSX</span>
+                  <span class="fmt-pill">PDF</span>
+                  <span class="fmt-pill">Bank SMS</span>
+                </div>
+              </div>
+              <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.pdf,.txt" onchange="handleFileUpload(event)">
+              <div id="file-status" style="display:none" class="file-status">
+                ✅ <span id="file-name-display">file.csv</span> loaded — <span id="file-rows">0</span> transactions found
+              </div>
+            </div>
+
+            <!-- SAMPLE DATA -->
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;font-size:15px">🎮 Try with Sample Data</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn"
+                  style="background:var(--surface2);color:var(--ink2);border:1.5px solid var(--border);justify-content:flex-start;padding:11px 14px"
+                  onclick="loadSample('moderate')">
+                  📊 Moderate spender (Feb 2026)
+                </button>
+                <button class="btn"
+                  style="background:var(--surface2);color:var(--ink2);border:1.5px solid var(--border);justify-content:flex-start;padding:11px 14px"
+                  onclick="loadSample('heavy')">
+                  🔥 Heavy delivery user (Jan 2026)
+                </button>
+                <button class="btn"
+                  style="background:var(--surface2);color:var(--ink2);border:1.5px solid var(--border);justify-content:flex-start;padding:11px 14px"
+                  onclick="loadSample('disciplined')">
+                  ✅ Budget-disciplined (Dec 2025)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: MANUAL ENTRY -->
+          <div class="card">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Manual Entry</div>
+                <div class="card-sub">Add transactions one by one</div>
+              </div>
+              <button class="btn btn-c" style="padding:8px 16px;font-size:12px" onclick="addManualTx()">+ Add</button>
+            </div>
+
+            <div class="manual-grid">
+              <div class="field">
+                <label>Date</label>
+                <input type="date" id="m-date" value="2026-02-27">
+              </div>
+              <div class="field">
+                <label>App / Merchant</label>
+                <select id="m-app">
+                  <option>Zomato</option>
+                  <option>Swiggy</option>
+                  <option>Blinkit</option>
+                  <option>Dunzo</option>
+                  <option>Zepto</option>
+                  <option>Groceries</option>
+                  <option>Transport</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount (₹)</label>
+                <input type="number" id="m-amount" placeholder="e.g. 340" min="1">
+              </div>
+              <div class="field">
+                <label>Category</label>
+                <select id="m-cat">
+                  <option value="food-delivery">Food Delivery</option>
+                  <option value="groceries">Groceries</option>
+                  <option value="transport">Transport</option>
+                  <option value="entertainment">Entertainment</option>
+                  <option value="transport">EMI</option>
+                  <option value="transport">Insurance</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:14px">
+              <label>Note (optional)</label>
+              <input type="text" id="m-note" placeholder="e.g. Late night order, party supplies…">
+            </div>
+
+            <!-- TRANSACTIONS TABLE -->
+            <div style="max-height:360px;overflow-y:auto;border-radius:var(--r-sm);border:1px solid var(--border)">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Merchant</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="manual-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align:center;padding:28px;color:var(--muted);font-size:13px">
+                      No transactions yet — add one above or load sample data ↑
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn btn-o" onclick="clearAllData()">🗑 Clear All</button>
+              <button class="btn btn-c" onclick="analyzeAndGoToDash()">📊 Analyse & View Dashboard →</button>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /page-upload -->
+
+      <!-- ══════════════════════════════════════════
+         PAGE: ANALYTICS
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-analytics">
+        <!-- Top analytics summary row -->
+        <div class="g2" style="margin-bottom:22px">
+          <div class="card fade-up" style="padding:24px 26px">
+            <div class="card-hd" style="margin-bottom:22px">
+              <div>
+                <div class="card-title">Spending by Category</div>
+                <div class="card-sub">All categories this month</div>
+              </div>
+            </div>
+            <div id="analytics-prog" class="app-prog"></div>
+          </div>
+          <div class="card fade-up" style="padding:24px 26px">
+            <div class="card-hd" style="margin-bottom:16px">
+              <div>
+                <div class="card-title">Spend Distribution</div>
+                <div class="card-sub">Breakdown by app & category</div>
+              </div>
+            </div>
+            <div class="donut-flex" style="gap:24px">
+              <div style="position:relative;flex-shrink:0">
+                <svg width="150" height="150" id="analytics-donut" viewBox="0 0 150 150"></svg>
+                <div class="donut-center">
+                  <div class="donut-cv" id="an-center">—</div>
+                  <div class="donut-cl">Total</div>
+                </div>
+              </div>
+              <div class="donut-legend" id="analytics-legend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card fade-up" style="padding:24px 26px;margin-bottom:22px">
+          <div class="card-hd" style="margin-bottom:4px">
+            <div>
+              <div class="card-title">Daily Spend Timeline</div>
+              <div class="card-sub">Past 30 days delivery spend</div>
+            </div><span class="pill pill-n" id="an-range">0 days</span>
+          </div>
+          <div class="bar-chart" id="timeline-chart" style="height:160px">
+            <div class="bc-grid">
+              <div class="bc-line"></div>
+              <div class="bc-line"></div>
+              <div class="bc-line"></div>
+              <div class="bc-line"></div>
+            </div>
+          </div>
+        </div>
+        <div class="g3" id="insights-grid"></div>
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         PAGE: TRANSACTIONS
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-transactions">
+        <div class="card fade-up">
+          <div class="card-hd">
+            <div>
+              <div class="card-title">All Transactions</div>
+              <div class="card-sub" id="tx-count-label">0 records</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <select class="field"
+                style="padding:7px 12px;font-size:13px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);outline:none;cursor:pointer"
+                onchange="filterTx(this.value)">
+                <option value="all">All Categories</option>
+                <option value="food-delivery">Food Delivery</option>
+                <option value="groceries">Groceries</option>
+                <option value="other">Other</option>
+              </select>
+              <button class="tb-action" onclick="exportCSV()">📤 Export CSV</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Merchant</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Nudge</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         PAGE: NUDGE DEMO
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-nudge">
+        <!-- AI GENERATOR -->
+        <div class="card fade-up"
+          style="background:linear-gradient(150deg,#fff9f7,var(--surface));border-color:rgba(229,92,59,.15);margin-bottom:20px">
+          <div class="card-hd">
+            <div>
+              <div class="card-title">✨ AI Nudge Generator</div>
+              <div class="card-sub">Powered by Claude — generates personality-driven nudges</div>
+            </div>
+            <span class="pill pill-g">Claude AI</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
+            <div class="field"><label>App</label>
+              <select class="field-select" id="gen-app">
+                <option>Zomato</option>
+                <option>Swiggy</option>
+                <option>Blinkit</option>
+                <option>Dunzo</option>
+              </select>
+            </div>
+            <div class="field"><label>Amount (₹)</label>
+              <input class="field-input" type="number" id="gen-amt" value="340">
+            </div>
+            <div class="field"><label>Orders This Week</label>
+              <input class="field-input" type="number" id="gen-orders" value="5">
+            </div>
+            <div class="field"><label>Personality</label>
+              <select class="field-select" id="gen-persona">
+                <option value="roast">🔥 Roast Mode</option>
+                <option value="gentle">🤗 Gentle</option>
+                <option value="desi">🧘 Desi Uncle</option>
+                <option value="finance">📈 Finance Bro</option>
+                <option value="midnight">🌙 Midnight Coach</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-c" style="width:100%;padding:13px;font-size:14px" onclick="callClaude()">✨ Generate
+            Nudge with Claude AI</button>
+          <div class="typing" id="gen-loading"><span></span><span></span><span></span> SpendSheriff is crafting your
+            roast…</div>
+          <div class="gen-out" id="gen-out"></div>
+        </div>
+
+        <div class="sec-label">Sample Nudge Library</div>
+        <div class="g3" id="nudge-samples"></div>
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         PAGE: GOALS
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-goals">
+        <div class="g21">
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Savings Goals</div>
+                <div class="card-sub">Track progress toward your targets</div>
+              </div>
+              <button class="btn btn-c" style="padding:8px 16px;font-size:12px">+ New Goal</button>
+            </div>
+            <div id="goals-list"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card fade-up">
+              <div class="card-title" style="font-size:15px;margin-bottom:14px">🏅 Achievements</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="badges"></div>
+            </div>
+            <div class="card fade-up"
+              style="background:linear-gradient(135deg,#fff9f7,var(--surface));border-color:rgba(229,92,59,.15)">
+              <div class="card-title" style="font-size:15px;margin-bottom:6px">🔥 Streak</div>
+              <div style="font-family:var(--head);font-size:48px;color:var(--coral);line-height:1;margin-bottom:4px">3
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">cook-at-home days in a row!</div>
+              <div class="prog-track">
+                <div class="prog-fill" style="width:60%;background:var(--coral)"></div>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:5px">2 more days = 🥘 Chef badge</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         PAGE: CONFIG
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-config">
+        <div class="g2">
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Budget Thresholds</div>
+                <div class="card-sub">Configure when nudges fire</div>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">💸 Monthly Delivery Budget</div>
+              <div class="cfg-input-wrap"><span>₹</span><input class="cfg-num" id="cfg-budget" value="3000"
+                  type="number"></div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">⚠️ Single Order Alert</div>
+              <div class="cfg-input-wrap"><span>₹</span><input class="cfg-num" value="250" type="number"></div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">📅 Weekly Order Limit</div>
+              <div class="cfg-input-wrap"><span>#</span><input class="cfg-num" value="5" type="number"></div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">🌙 Late Night Hour</div>
+              <div class="cfg-input-wrap"><span>hr</span><input class="cfg-num" value="22" type="number"></div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">⏱ Nudge Cooldown</div>
+              <div class="cfg-input-wrap"><span>min</span><input class="cfg-num" value="30" type="number"></div>
+            </div>
+            <div class="cfg-row" style="border:none">
+              <div class="cfg-label">🍔 Food Spending Threshold</div>
+              <div class="cfg-input-wrap"><span>%</span><input class="cfg-num" id="cfg-food-threshold" value="35"
+                  type="number" min="5" max="100" step="5"></div>
+            </div>
+            <button class="btn btn-c" style="width:100%;margin-top:16px;padding:12px" onclick="saveSettings()">💾 Save
+              Settings</button>
+          </div>
+          <div class="card fade-up">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">Monitored Apps</div>
+                <div class="card-sub">Toggle tracking per platform</div>
+              </div>
+            </div>
+            <div id="app-toggles"></div>
+            <div class="card-hd" style="margin-top:18px;margin-bottom:10px">
+              <div>
+                <div class="card-title" style="font-size:15px">Notifications</div>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">📲 In-App Toasts</div><label class="toggle"><input type="checkbox" checked>
+                <div class="ttrack"></div>
+                <div class="tthumb"></div>
+              </label>
+            </div>
+            <div class="cfg-row">
+              <div class="cfg-label">📧 Email Digest</div><label class="toggle"><input type="checkbox" checked>
+                <div class="ttrack"></div>
+                <div class="tthumb"></div>
+              </label>
+            </div>
+            <div class="cfg-row" style="border:none">
+              <div class="cfg-label">💬 WhatsApp (Beta)</div><label class="toggle"><input type="checkbox">
+                <div class="ttrack"></div>
+                <div class="tthumb"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         PAGE: NOTIFICATIONS
+    ══════════════════════════════════════════ -->
+      <div class="page" id="page-notifications">
+        <div class="card fade-up" id="notif-card"></div>
+      </div>
+
+    </div><!-- /scroll-area -->
+  </div><!-- /main -->
+
+  <!-- TOAST -->
+  <div id="toast">
+    <div class="toast-ico" id="toast-ico">🤠</div>
+    <div style="flex:1">
+      <div class="toast-title" id="toast-title">SpendSheriff</div>
+      <div class="toast-msg" id="toast-msg"></div>
+    </div>
+    <button class="toast-x" onclick="hideToast()">✕</button>
+  </div>
+
+  <!-- BOTTOM NAV (mobile only) -->
+  <nav id="bottom-nav">
+    <div class="bn-inner">
+      <button class="bn-item active" id="bn-dashboard" onclick="nav('dashboard',null);setBottomNav('bn-dashboard')">
+        <span class="bn-icon">📊</span>
+        <span>Home</span>
+        <div class="bn-dot"></div>
+      </button>
+      <button class="bn-item" id="bn-analytics" onclick="nav('analytics',null);setBottomNav('bn-analytics')">
+        <span class="bn-icon">📈</span>
+        <span>Analytics</span>
+        <div class="bn-dot"></div>
+      </button>
+      <button class="bn-item" id="bn-upload" onclick="nav('upload',null);setBottomNav('bn-upload')">
+        <span class="bn-icon">📂</span>
+        <span>Upload</span>
+        <div class="bn-dot"></div>
+      </button>
+      <button class="bn-item" id="bn-nudge" onclick="nav('nudge',null);setBottomNav('bn-nudge')">
+        <span class="bn-icon">🤖</span>
+        <span>Nudges</span>
+        <div class="bn-dot"></div>
+      </button>
+      <button class="bn-item" id="bn-goals" onclick="nav('goals',null);setBottomNav('bn-goals')">
+        <span class="bn-icon">🎯</span>
+        <span>Goals</span>
+        <div class="bn-dot"></div>
+      </button>
+    </div>
+  </nav>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static',filename='scripts.js') }}"></script>
+</body>
+
+</html>
